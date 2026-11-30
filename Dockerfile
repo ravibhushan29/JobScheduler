@@ -11,6 +11,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /code
 
+# Pull in Debian security fixes the base image hasn't been rebuilt with yet,
+# so the image scan isn't blocked waiting on an upstream python:slim refresh.
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Dependencies first, so code changes don't invalidate this layer.
 COPY requirements.txt .
 RUN pip install -r requirements.txt
